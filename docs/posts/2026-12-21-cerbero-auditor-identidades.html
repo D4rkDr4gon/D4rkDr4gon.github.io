@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cerbero: quién tiene privilegios, por qué camino y si alguien los está atacando — lcampassi</title>
+  <meta name="description" content="Presento Cerbero, mi proyecto de grado: una herramienta de solo lectura que encuentra privilegios efectivos, errores de configuración y ataques a identidades." />
+  <link rel="canonical" href="https://lcampassi.com/docs/posts/2026-12-21-cerbero-auditor-identidades.html" />
+  <meta name="author" content="Lucciano Campassi" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Lucciano Campassi" />
+  <meta property="og:locale" content="es_AR" />
+  <meta property="og:url" content="https://lcampassi.com/docs/posts/2026-12-21-cerbero-auditor-identidades.html" />
+  <meta property="og:title" content="Cerbero: quién tiene privilegios, por qué camino y si alguien los está atacando" />
+  <meta property="og:description" content="Presento Cerbero, mi proyecto de grado: una herramienta de solo lectura que encuentra privilegios efectivos, errores de configuración y ataques a identidades." />
+  <meta property="og:image" content="https://lcampassi.com/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="article:published_time" content="2026-12-21" />
+  <meta property="article:author" content="Lucciano Campassi" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Cerbero: quién tiene privilegios, por qué camino y si alguien los está atacando" />
+  <meta name="twitter:description" content="Presento Cerbero, mi proyecto de grado: una herramienta de solo lectura que encuentra privilegios efectivos, errores de configuración y ataques a identidades." />
+  <meta name="twitter:image" content="https://lcampassi.com/og-image.png" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Cerbero: quién tiene privilegios, por qué camino y si alguien los está atacando", "description": "Presento Cerbero, mi proyecto de grado: una herramienta de solo lectura que encuentra privilegios efectivos, errores de configuración y ataques a identidades.", "datePublished": "2026-12-21", "dateModified": "2026-12-21", "inLanguage": "es", "image": "https://lcampassi.com/og-image.png", "url": "https://lcampassi.com/docs/posts/2026-12-21-cerbero-auditor-identidades.html", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://lcampassi.com/docs/posts/2026-12-21-cerbero-auditor-identidades.html"}, "author": {"@type": "Person", "@id": "https://lcampassi.com/#person", "name": "Lucciano Campassi", "url": "https://lcampassi.com/es/"}, "publisher": {"@type": "Person", "@id": "https://lcampassi.com/#person", "name": "Lucciano Campassi"}, "isPartOf": {"@type": "Blog", "@id": "https://lcampassi.com/docs/#blog", "name": "Blog de Lucciano Campassi"}, "keywords": "iam"}</script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha512-Avb2QiuDEEvB4bZJYdft2mNjVShBftLdPG8FJ0V7irTLQ8Uo0qcPxh4Plq7G5tGm0rU+1SPhVotteLpBERwTkw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+  <!-- Shared blog stylesheet (variables, reset, components) -->
+  <link rel="stylesheet" href="/src/styles/blog.css" />
+
+  <script>(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+</head>
+<body>
+
+  <header class="blog-nav">
+    <div class="container nav-inner">
+      <a href="/es/" class="brand" aria-label="Lucciano Campassi — inicio">
+        <span class="brand-mark">lc<span>.</span></span>
+        <span class="brand-name">Lucciano Campassi</span>
+      </a>
+      <nav class="nav-links" aria-label="Blog">
+        <a href="/es/">Inicio</a>
+        <a href="/es/#proyectos" class="hide-sm">Proyectos</a>
+        <a href="/docs/" class="active-link">Blog</a>
+        <a href="/identity-tools/" class="hide-sm">Herramientas</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="theme-toggle" type="button" aria-label="Cambiar tema"><i class="fas fa-moon"></i><i class="fas fa-sun"></i></button>
+        <a href="/es/#contacto" class="btn-blog">Contacto</a>
+      </div>
+    </div>
+  </header>
+
+  <article class="post-article">
+    <div class="container">
+
+      <a href="/docs/" class="post-back"><i class="fas fa-arrow-left"></i> Volver al blog</a>
+
+      <header class="post-header">
+        <div class="post-meta">
+          <span>2026-12-21</span>
+          <span class="tag">iam</span>
+        </div>
+        <h1>Cerbero: quién tiene privilegios, por qué camino y si alguien los está atacando</h1>
+        <p class="reading-time">~ 7 min de lectura</p>
+      </header>
+
+      <div class="post-content">
+
+        <p>
+          En una auditoría de accesos hay una pregunta que parece simple y casi nunca lo es: ¿quién
+          es administrador de este entorno? La lista de miembros del grupo de administradores no
+          alcanza. Alguien puede serlo porque está en un grupo anidado dentro de otro grupo, porque
+          tiene una plantilla de certificados mal configurada, porque su cuenta de aplicación puede
+          tomar el tenant, o porque una regla de sudo se lo permite sin contraseña.
+        </p>
+
+        <p>
+          Cerbero es mi proyecto de grado de la universidad y es mi intento de
+          contestar esa pregunta bien. Lee tus fuentes de identidad en modo solo lectura, encuentra
+          cada cuenta con privilegios elevados y el camino por el que los obtuvo, marca las
+          configuraciones que usan los atacantes, detecta ataques contra identidades en tus logs y
+          lo mapea todo a ISO 27001, NIST 800-53 y NIST CSF 2.0.
+        </p>
+
+        <figure>
+          <img src="/cerbero-dashboard.webp" alt="Panel de Cerbero con índice de riesgo, hallazgos por severidad, cumplimiento y las identidades más riesgosas" width="1600" height="980" loading="lazy" />
+          <figcaption>El panel de Cerbero con los datos de la demo (una empresa ficticia).</figcaption>
+        </figure>
+
+        <h2>Privilegio efectivo, con el camino</h2>
+
+        <p>
+          Lo primero que resuelve es el anidamiento. Cerbero calcula la pertenencia a grupos de forma
+          recursiva y guarda el camino completo, por ejemplo <code>Helpdesk-L2 → Account Operators</code>.
+          Eso cambia la conversación con el dueño del grupo: en vez de «tenés un administrador de más»,
+          le mostrás por dónde llegó.
+        </p>
+
+        <p>
+          Lo mismo vale para los roles de directorio en Entra ID, los roles elegibles de PIM, los
+          roles otorgados a través de grupos, las reglas de sudo, las cuentas con UID 0 y los permisos
+          peligrosos de aplicaciones en Microsoft Graph. Cada cuenta queda clasificada como tier 0 o
+          alto. Para Active Directory usa los SID conocidos, así que funciona también en dominios no
+          ingleses, donde el grupo de administradores no se llama «Domain Admins».
+        </p>
+
+        <h2>Reglas de postura y cobertura honesta</h2>
+
+        <p>
+          Sobre esa base corren 71 reglas escritas en YAML plano: administradores sin MFA, cuentas
+          privilegiadas inactivas o que nunca se usaron, usuarios kerberoastables y AS-REP roastables,
+          delegación sin restricciones, Global Admins permanentes, invitados con rol administrativo,
+          aplicaciones que pueden tomar el tenant, sudo sin contraseña. Si una regla no te sirve,
+          escribís la tuya desde la terminal.
+        </p>
+
+        <p>
+          Además de cuentas mira configuración: plantillas vulnerables de AD CS (ESC1 a ESC5),
+          administradores en la sombra detectados por ACL sobre objetos de tier 0, la antigüedad de
+          krbtgt, la política de contraseñas, <code>MachineAccountQuota</code>, la cobertura de LAPS,
+          huecos en acceso condicional y un <code>sshd_config</code> riesgoso.
+        </p>
+
+        <p>
+          Una decisión de diseño que me gusta: si una fuente no
+          entrega un dato, por ejemplo el MFA o el último inicio de sesión, las reglas que lo
+          necesitan quedan como <em>no evaluadas</em>. Nunca como «cumple». Un informe que muestra
+          todo en verde porque no pudo mirar es peor que no tener informe.
+        </p>
+
+        <h2>Ataques a identidades</h2>
+
+        <p>
+          La parte de detección tiene 11 detectores sobre eventos de seguridad de Windows, logs de
+          autenticación de Linux y registros de inicio de sesión de Entra ID: fuerza bruta, password
+          spraying, kerberoasting, AS-REP roasting, DCSync, cambios en grupos privilegiados, fatiga de
+          MFA e inicio de sesión exitoso después de una fuerza bruta. Cada uno está mapeado a MITRE
+          ATT&amp;CK.
+        </p>
+
+        <p>
+          Cerbero correlaciona cada señal con el privilegio de la cuenta. La misma señal sobre una cuenta
+          cualquiera es media; sobre una cuenta de tier 0 es crítica. Sin ese cruce, un analista
+          recibe una lista plana de alertas y tiene que adivinar por dónde empezar.
+        </p>
+
+        <h2>Personas y cuentas</h2>
+
+        <p>
+          Una persona suele tener varias cuentas: la de AD, la de Entra, la de Linux. Cerbero las
+          agrupa en una sola identidad y la cruza con una exportación de RR. HH. Con eso aparecen los
+          casos que quien audita accesos conoce bien: bajas con cuentas activas, inicios de sesión
+          posteriores a la fecha de salida, contratistas sin fecha de fin, personas que cambiaron de
+          área y conservaron el acceso viejo, cuentas huérfanas y tier 0 repartido entre fuentes.
+        </p>
+
+        <h2>Cumplimiento e informes</h2>
+
+        <p>
+          Cada hallazgo se asocia a controles de ISO/IEC 27001:2022, NIST SP 800-53 Rev. 5 y NIST CSF
+          2.0. El estado de cada control se calcula según qué porción de la población está afectada y
+          tiene los estados «no evaluado» y «sin cobertura», para no inflar el puntaje. Los informes
+          salen en HTML, PDF y Excel, con perfiles ya armados (assessment, ejecutivo, completo,
+          cumplimiento, acceso privilegiado y amenazas) y con tu marca.
+        </p>
+
+        <p>
+          Para trabajar por cliente hay un modo de assessment: una base por proyecto, con alcance y
+          período, un plan de remediación priorizado (victorias rápidas, 30/60/90 días) que se
+          verifica con nuevos escaneos, y un cuestionario de gobierno para los controles que ningún
+          escaneo puede leer.
+        </p>
+
+        <h2>Cerbero en mi propio lab</h2>
+
+        <p>
+          Lo probé donde tengo más a mano: mi homelab. Corre en un contenedor propio con una web y
+          una API. Un script en el host, cada seis horas, copia de cada contenedor encendido
+          <code>passwd</code>, <code>group</code>, <code>shadow</code>, la configuración de sudo y de
+          sshd, las claves autorizadas y el último acceso, y Cerbero las analiza como fuentes Linux.
+          Los hashes de contraseñas no salen del host. Los eventos de autenticación los lee del
+          indexer de Wazuh con un usuario de solo lectura.
+        </p>
+
+        <pre><code>$ cerbero scan --demo
+· evaluating 71 rules on 30 identities
+· running 11 ITDR detectors on 56 events
+
+Scan 1  ·  identities: 34  ·  privileged: 19
+findings  critical 13  high 32  medium 35  low 7
+threats   critical 8  high 3  medium 0  low 0</code></pre>
+
+        <p>
+          Esa salida es de la demo, con una empresa ficticia que viene incluida. Para el lab, la
+          integración con Wazuh va en los dos sentidos: Cerbero lee eventos y escribe cada hallazgo
+          nuevo, amenaza o resolución como una línea JSON que el agente de Wazuh recoge. Una regla
+          propia le da nivel según la gravedad. Un hallazgo crítico o una fuerza bruta contra la web
+          de Cerbero dispara el aviso al celular y abre un caso en el sistema de incidentes.
+        </p>
+
+        <h2>Lo que salió mal</h2>
+
+        <p>
+          Los primeros escaneos del lab dieron falsos positivos.
+          Las cuentas locales con el mismo nombre en equipos distintos, como <code>root</code>, se
+          mezclaban al correlacionar eventos y disparaban amenazas de «cuenta deshabilitada» que no
+          existían. Las cuentas de sistema bloqueadas de Linux contaban como cuentas privilegiadas
+          deshabilitadas, y en un servidor chico con dos administradores la proporción de
+          privilegiados saltaba por cualquier cosa. Ahora la proporción solo se evalúa con más de
+          dos administradores.
+        </p>
+
+        <p>
+          El tercero fue peor porque era un falso negativo. OpenSSH 9.8 cambió el nombre del proceso
+          que escribe los logs de inicio de sesión (<code>sshd-session</code> y <code>sshd-auth</code>
+          en lugar de <code>sshd</code>), y Cerbero no los reconocía. Contra servidores modernos no
+          detectaba fuerza bruta. Lo encontré al probarlo contra mi propio lab, no en las pruebas
+          automáticas. Desde entonces lo pruebo también contra entornos reales.
+        </p>
+
+        <h2>Lo que viene</h2>
+
+        <p>
+          En la hoja de ruta está el cálculo de riesgo dinámico con modelos locales o alojados. Ya hay
+          una capa de IA opcional, con Ollama o un endpoint compatible con OpenAI, que da una segunda
+          opinión acotada y justificada sobre cada severidad. No baja nunca un tier 0, y los modelos
+          externos exigen consentimiento del proyecto y solo ven datos seudonimizados. Sin proveedor
+          configurado, no cambia nada.
+        </p>
+
+        <p>
+          Si trabajás en gobierno de identidades o auditoría de accesos, me interesa saber qué
+          chequeos echarías de menos. Las reglas son archivos YAML a propósito: agregar uno nuevo
+          debería ser trivial.
+        </p>
+
+        <h2>Referencias</h2>
+
+        <ul>
+          <li><a href="https://www.iso.org/standard/27001">ISO/IEC 27001</a></li>
+          <li><a href="https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final">NIST SP 800-53 Rev. 5</a></li>
+          <li><a href="https://www.nist.gov/cyberframework">NIST Cybersecurity Framework 2.0</a></li>
+          <li><a href="https://attack.mitre.org/">MITRE ATT&amp;CK</a></li>
+          <li><a href="https://github.com/ly4k/Certipy">Certipy: referencia de las técnicas ESC de AD CS</a></li>
+        </ul>
+
+      </div>
+
+    </div>
+  </article>
+
+  <footer class="post-footer">
+    <div class="container">
+      <span>© 2026 Lucciano Campassi</span>
+      <nav class="footer-links" aria-label="Pie de página">
+        <a href="/es/">Inicio</a>
+        <a href="/docs/">Blog</a>
+        <a href="/es/#contacto">Contacto</a>
+        <a href="/" hreflang="en" lang="en">English</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script type="module" src="/src/scripts/blog.js"></script>
+</body>
+</html>

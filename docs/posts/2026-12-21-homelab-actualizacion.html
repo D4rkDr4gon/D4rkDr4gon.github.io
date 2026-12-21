@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi homelab un mes después: detección, respuesta y servicios propios — lcampassi</title>
+  <meta name="description" content="Actualización de mi homelab con Proxmox: SIEM con Wazuh, detección y respuesta con avisos al celular, casos de incidentes y servicios propios." />
+  <link rel="canonical" href="https://lcampassi.com/docs/posts/2026-12-21-homelab-actualizacion.html" />
+  <meta name="author" content="Lucciano Campassi" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Lucciano Campassi" />
+  <meta property="og:locale" content="es_AR" />
+  <meta property="og:url" content="https://lcampassi.com/docs/posts/2026-12-21-homelab-actualizacion.html" />
+  <meta property="og:title" content="Mi homelab un mes después: detección, respuesta y servicios propios" />
+  <meta property="og:description" content="Actualización de mi homelab con Proxmox: SIEM con Wazuh, detección y respuesta con avisos al celular, casos de incidentes y servicios propios." />
+  <meta property="og:image" content="https://lcampassi.com/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="article:published_time" content="2026-12-21" />
+  <meta property="article:author" content="Lucciano Campassi" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Mi homelab un mes después: detección, respuesta y servicios propios" />
+  <meta name="twitter:description" content="Actualización de mi homelab con Proxmox: SIEM con Wazuh, detección y respuesta con avisos al celular, casos de incidentes y servicios propios." />
+  <meta name="twitter:image" content="https://lcampassi.com/og-image.png" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Mi homelab un mes después: detección, respuesta y servicios propios", "description": "Actualización de mi homelab con Proxmox: SIEM con Wazuh, detección y respuesta con avisos al celular, casos de incidentes y servicios propios.", "datePublished": "2026-12-21", "dateModified": "2026-12-21", "inLanguage": "es", "image": "https://lcampassi.com/og-image.png", "url": "https://lcampassi.com/docs/posts/2026-12-21-homelab-actualizacion.html", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://lcampassi.com/docs/posts/2026-12-21-homelab-actualizacion.html"}, "author": {"@type": "Person", "@id": "https://lcampassi.com/#person", "name": "Lucciano Campassi", "url": "https://lcampassi.com/es/"}, "publisher": {"@type": "Person", "@id": "https://lcampassi.com/#person", "name": "Lucciano Campassi"}, "isPartOf": {"@type": "Blog", "@id": "https://lcampassi.com/docs/#blog", "name": "Blog de Lucciano Campassi"}, "keywords": "homelab"}</script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha512-Avb2QiuDEEvB4bZJYdft2mNjVShBftLdPG8FJ0V7irTLQ8Uo0qcPxh4Plq7G5tGm0rU+1SPhVotteLpBERwTkw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+  <!-- Shared blog stylesheet (variables, reset, components) -->
+  <link rel="stylesheet" href="/src/styles/blog.css" />
+
+  <script>(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+</head>
+<body>
+
+  <header class="blog-nav">
+    <div class="container nav-inner">
+      <a href="/es/" class="brand" aria-label="Lucciano Campassi — inicio">
+        <span class="brand-mark">lc<span>.</span></span>
+        <span class="brand-name">Lucciano Campassi</span>
+      </a>
+      <nav class="nav-links" aria-label="Blog">
+        <a href="/es/">Inicio</a>
+        <a href="/es/#proyectos" class="hide-sm">Proyectos</a>
+        <a href="/docs/" class="active-link">Blog</a>
+        <a href="/identity-tools/" class="hide-sm">Herramientas</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="theme-toggle" type="button" aria-label="Cambiar tema"><i class="fas fa-moon"></i><i class="fas fa-sun"></i></button>
+        <a href="/es/#contacto" class="btn-blog">Contacto</a>
+      </div>
+    </div>
+  </header>
+
+  <article class="post-article">
+    <div class="container">
+
+      <a href="/docs/" class="post-back"><i class="fas fa-arrow-left"></i> Volver al blog</a>
+
+      <header class="post-header">
+        <div class="post-meta">
+          <span>2026-12-21</span>
+          <span class="tag">homelab</span>
+        </div>
+        <h1>Mi homelab un mes después: detección, respuesta y servicios propios</h1>
+        <p class="reading-time">~ 7 min de lectura</p>
+      </header>
+
+      <div class="post-content">
+
+        <p>
+          Hace un mes conté cómo armé un homelab con Proxmox en una compu vieja. Ese post terminaba
+          con una lista de cosas que faltaban, y la que más me pesaba era la de seguridad: tenía
+          monitoreo para saber si un servicio estaba caído, pero nada que me dijera si alguien
+          estaba entrando.
+        </p>
+
+        <p>
+          Esta es la actualización. Lo grande de las últimas semanas fue ese hueco: pasé de vigilar
+          que las cosas funcionen a vigilar que nadie las toque. En el camino sumé unos cuantos
+          servicios propios y subí la RAM a 16 GB.
+        </p>
+
+        <h2>Un SIEM en casa: Wazuh</h2>
+
+        <p>
+          Armé un contenedor con Wazuh y le puse agentes al host de Proxmox, a casi todos los
+          contenedores y a mi laptop. Junta los logs de autenticación, controla la integridad de
+          los archivos de acceso y persistencia en tiempo real, audita contra los benchmarks CIS y
+          lista las vulnerabilidades de los paquetes instalados. Contenedores y host reportan al
+          mismo lugar, así que un cambio raro en una llave SSH aparece sin que tenga que ir a
+          buscarlo.
+        </p>
+
+        <p>
+          También escribí reglas propias. Dos me gustan especialmente porque miran coincidencias
+          entre detectores: una salta cuando dos reportan el mismo indicador (una IP, un hash, un
+          dominio) en una hora, y otra cuando tres reportan el mismo equipo. Un solo aviso puede ser un falso positivo; dos que no
+          se conocen entre sí, mucho menos.
+        </p>
+
+        <h2>Detección y respuesta sin mirar pantallas</h2>
+
+        <p>
+          La condición de diseño era que todo funcione sin que yo esté mirando un panel y que solo
+          me interrumpa cuando hay que decidir algo. Alrededor de Wazuh quedó este conjunto, todo
+          gratuito y sin IA, con reglas fijas:
+        </p>
+
+        <ul>
+          <li>ClamAV escanea lo nuevo del NAS todos los días y todo el NAS una vez por semana. Lo infectado va a una cuarentena fuera del recurso compartido.</li>
+          <li>Unos archivos canario en el NAS avisan si algo empieza a renombrar o borrar más de 100 archivos por minuto, que es el comportamiento de un ransomware.</li>
+          <li>CrowdSec mira SSH, el panel de Proxmox y los logs del proxy y bloquea la IP que hace fuerza bruta, con vencimiento.</li>
+          <li>Suricata escucha en el bridge de Proxmox con las reglas ET Open, es decir, el tráfico entre contenedores y de ellos hacia Internet.</li>
+          <li>AdGuard Home, que ya era mi DNS, ahora carga listas de amenazas y un vigía me dice qué equipo de la casa consultó un dominio malicioso.</li>
+          <li>Lynis audita el hardening del host y de cada contenedor una vez por semana, sin instalar nada adentro de ellos.</li>
+          <li>Un chequeo cada hora compara hashes de llaves SSH, configuración de sshd, firewall, usuarios de Proxmox y proxy hosts, y avisa cada cambio una sola vez.</li>
+        </ul>
+
+        <p>
+          Todos los detectores mandan sus eventos a un mismo script, y de ahí a un workflow de n8n que
+          deduplica por una hora y arma el aviso para el celular. Si n8n no responde, el script avisa
+          directo a ntfy, sin botones: una detección no se pierde porque se haya caído la
+          automatización.
+        </p>
+
+        <h2>Tres niveles de respuesta</h2>
+
+        <p>
+          Cada evento cae en uno de tres niveles. En el A, lo resuelve el detector y yo me entero
+          después: un archivo infectado a cuarentena, un dominio malicioso bloqueado, una IP
+          bloqueada. En el B, el aviso llega con botones, como «Aislar contenedor» o «Bloquear IP», y
+          decido yo. En el C no pasa nada hasta el resumen del lunes a la mañana.
+        </p>
+
+        <p>
+          Los botones merecen un comentario. Cada uno lleva un identificador aleatorio de un solo uso
+          que vence a las 24 horas, y n8n rechaza uno usado, vencido o inventado. El webhook no tiene
+          otra credencial, así que no quería que alguien que viera el link pudiera repetirlo. Lo que
+          el botón dispara llega al host por SSH, con una llave que solo puede ejecutar un script.
+        </p>
+
+        <pre><code># authorized_keys del host: la llave de n8n solo corre el script de respuesta
+from="IP-DE-N8N",command="/usr/local/sbin/zigurat-seguridad-ssh" ssh-ed25519 AAAA... n8n</code></pre>
+
+        <p>
+          Hay equipos que el sistema nunca aísla solo: el acceso remoto, el DNS, el proxy, el monitor
+          y el propio n8n. Cortarlos me dejaría sin forma de entrar o sin forma de responder.
+        </p>
+
+        <h2>Casos de incidentes: argus</h2>
+
+        <p>
+          Cuando Wazuh dispara una alerta de nivel 12 o más, además del aviso se abre un caso en
+          DFIR-IRIS, con su carpeta de evidencia en el NAS. Al lado corre Velociraptor, para
+          recolectar artefactos de los equipos si hay que investigar. Lo que resuelve el nivel A
+          no abre caso a propósito, sería ruido.
+        </p>
+
+        <p>
+          Cada caso trae armada una lista de playbooks sugeridos según la alerta que lo originó. Si
+          la causa fue una evidencia alterada, aparece el playbook de alteración de evidencia; si fue
+          un SSH desde afuera de la red, el de intrusión en un servidor Linux. Los playbooks son
+          genéricos y viven en mi biblioteca de notas, no en el lab.
+        </p>
+
+        <p>
+          Una vez por semana, un domingo de madrugada, una prueba recorre la cadena completa: toca
+          un archivo de evidencia de prueba, espera que Wazuh lo detecte, abre y borra un caso y
+          avisa si algún agente está desconectado. Prefiero que me avise una prueba de que la detección
+          está rota antes que enterarme en un incidente real.
+        </p>
+
+        <h2>Servicios que sumé</h2>
+
+        <ul>
+          <li>Forgejo, un Git propio donde queda una segunda copia de mis repos de GitHub con doble push.</li>
+          <li>Jellyfin, con transcodificación por la GPU integrada del procesador.</li>
+          <li>Una web propia que muestra mis notas de Obsidian en solo lectura, y otras dos para cosas de casa: un inventario con vencimientos y lista de compras, y mis finanzas personales con app Android y terminal como clientes.</li>
+          <li>Un radar que trae oportunidades de proyectos freelance con n8n y las puntúa por reglas, sin IA.</li>
+          <li>Una puerta de enlace con WireGuard para sacar la casa por Proton VPN cuando quiero.</li>
+          <li>Un contenedor que lee por IMAP una etiqueta de mi casilla de Proton y carga en las finanzas los avisos de consumo de la tarjeta.</li>
+          <li>Una VM con Kali que enciendo a demanda para trabajo defensivo.</li>
+          <li>Cerbero, un auditor de identidades y privilegios que escribí yo. Le dedico el próximo post.</li>
+        </ul>
+
+        <h2>Lo que salió mal</h2>
+
+        <p>
+          El primer problema fue el ruido. La primera semana con Wazuh y Suricata recibí más avisos
+          de los que podía leer. Había archivos temporales de dpkg que Wazuh trataba como cambios en
+          rutas sensibles, y tráfico legítimo, como los chequeos de Tailscale o los User-Agent de
+          APT, que Suricata marcaba como sospechoso. Terminé escribiendo una regla para silenciar lo
+          primero y un archivo de supresiones para lo segundo. Un detector que avisa por todo termina
+          ignorado.
+        </p>
+
+        <p>
+          El segundo, una limitación de diseño que casi me pasa inadvertida. Todo lo que entra por
+          Tailscale llega a la red del lab con la IP del contenedor que hace de subnet router. Si
+          detecto un ataque que viene del tailnet, no puedo bloquearlo por IP sin bloquear a todos mis
+          dispositivos a la vez. Esos casos avisan, pero la respuesta es quitar el dispositivo o
+          vencer su clave desde la consola de Tailscale. Lo dejé escrito en la documentación para no
+          redescubrirlo en medio de un incidente.
+        </p>
+
+        <p>
+          El tercero fue de confianza en mis propios avisos. Los monitores de Kuma me decían si un
+          servicio estaba arriba, pero no si un backup había corrido. Agregué monitores de tipo push:
+          cada tarea programada reporta cuando termina, y si pasa el plazo sin que reporte, Kuma
+          avisa. Un backup que no corre ya no falla en silencio.
+        </p>
+
+        <h2>Lo que falta</h2>
+
+        <p>
+          Sigo con el SSO pendiente: tengo el diseño con grupos por aplicación y solicitudes que
+          apruebo yo, pero no lo implementé. Después de un mes de ajustar umbrales, lo que me queda es
+          mantener la lista de excepciones corta y revisar cada tanto qué detectores tienen alertas
+          que nunca miro, porque eso es señal de que sobran o están mal ajustados.
+        </p>
+
+        <p>
+          Si estás por armar algo parecido, empezá definiendo la respuesta: qué puede hacer el
+          sistema solo, qué querés aprobar vos y qué no se toca nunca. Los detectores se instalan en
+          una tarde; esas reglas son las que llevan más trabajo.
+        </p>
+
+        <h2>Referencias</h2>
+
+        <ul>
+          <li><a href="https://documentation.wazuh.com/current/index.html">Documentación de Wazuh</a></li>
+          <li><a href="https://docs.crowdsec.net/">Documentación de CrowdSec</a></li>
+          <li><a href="https://docs.suricata.io/">Documentación de Suricata</a></li>
+          <li><a href="https://docs.dfir-iris.org/">Documentación de DFIR-IRIS</a></li>
+          <li><a href="https://docs.velociraptor.app/">Documentación de Velociraptor</a></li>
+          <li><a href="https://cisofy.com/lynis/">Lynis</a></li>
+          <li><a href="https://docs.ntfy.sh/">Documentación de ntfy</a></li>
+        </ul>
+
+      </div>
+
+    </div>
+  </article>
+
+  <footer class="post-footer">
+    <div class="container">
+      <span>© 2026 Lucciano Campassi</span>
+      <nav class="footer-links" aria-label="Pie de página">
+        <a href="/es/">Inicio</a>
+        <a href="/docs/">Blog</a>
+        <a href="/es/#contacto">Contacto</a>
+        <a href="/" hreflang="en" lang="en">English</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script type="module" src="/src/scripts/blog.js"></script>
+</body>
+</html>

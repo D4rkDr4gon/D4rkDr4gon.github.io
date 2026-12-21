@@ -372,3 +372,7 @@
   .blog-nav .btn-blog { display: none; }
   .post-content { font-size: 1rem; }
 }
+
+.post-content figure { margin: 1.4rem 0; }
+.post-content figure img { display: block; width: 100%; height: auto; margin: 0; }
+.post-content figcaption { margin-top: 0.5rem; font-size: 0.85rem; color: var(--text-muted); }
