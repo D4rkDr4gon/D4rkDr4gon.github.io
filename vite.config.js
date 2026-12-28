@@ -48,6 +48,48 @@ console.log(`[vite] Multi-page entries: ${Object.keys(htmlEntries).length}`);
 console.log(`[vite]   main: index.html`);
 blogFiles.forEach(({ key }) => console.log(`[vite]   docs/${key}.html`));
 
+// ── Latest blog posts ─────────────────────────────────────
+// Fills <!-- @latest-posts: es|en --> on the landing with the newest cards of
+// docs/index.html, so publishing a post there updates the landing on its own.
+// English text is optional: data-title-en / data-excerpt-en on the card.
+const LATEST_POSTS = 3;
+
+function latestPosts(lang) {
+  const html = readFileSync(join(docsDir, 'index.html'), 'utf-8');
+  const text = (s) => (s || '').replace(/\s+/g, ' ').trim();
+  const posts = [...html.matchAll(/<a\s+href="(posts\/[^"]+)"([^>]*)>([\s\S]*?)<\/a>/g)]
+    .filter(([, , attrs]) => /class="post-card"/.test(attrs))
+    .map(([, href, attrs, body]) => ({
+      href: `/docs/${href}`,
+      date: body.match(/<span>(\d{4}-\d{2}-\d{2})<\/span>/)?.[1],
+      tag: text(body.match(/<span class="tag">([^<]*)</)?.[1]),
+      title: text(body.match(/<h2>([\s\S]*?)<\/h2>/)?.[1]),
+      excerpt: text(body.match(/<p class="post-excerpt">([\s\S]*?)<\/p>/)?.[1]),
+      titleEn: attrs.match(/data-title-en="([^"]*)"/)?.[1],
+      excerptEn: attrs.match(/data-excerpt-en="([^"]*)"/)?.[1],
+    }));
+  const broken = posts.filter((p) => !p.date || !p.title);
+  if (broken.length || posts.length < LATEST_POSTS) {
+    throw new Error(`[latest-posts] docs/index.html: ${posts.length} posts, sin fecha o título: ${broken.map((p) => p.href)}`);
+  }
+
+  return posts
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, LATEST_POSTS)
+    .map((p) => {
+      const en = lang === 'en' && p.titleEn && p.excerptEn;
+      const textLang = lang === 'en' && !en ? ' lang="es"' : '';
+      const tag = p.tag.length <= 4 ? p.tag.toUpperCase() : p.tag[0].toUpperCase() + p.tag.slice(1);
+      return `<a href="${p.href}" class="insight reveal"${lang === 'en' ? ' hreflang="es"' : ''}>
+        <div class="insight-meta"><span class="red">${tag}</span><span>${p.date}</span></div>
+        <h3 class="insight-title"${textLang}>${en ? p.titleEn : p.title}</h3>
+        <p class="insight-desc"${textLang}>${en ? p.excerptEn : p.excerpt}</p>
+        <span class="insight-more">${lang === 'en' ? 'Read article' : 'Leer artículo'} <i class="fas fa-arrow-right"></i></span>
+      </a>`;
+    })
+    .join('\n      ');
+}
+
 // ── Plugin: HTML partial includes ─────────────────────────
 function htmlInclude() {
   return {
@@ -63,7 +105,7 @@ function htmlInclude() {
             console.warn(`[html-include] File not found: ${fullPath}`);
             return `<!-- Include not found: ${filepath} -->`;
           }
-        });
+        }).replace(/<!-- @latest-posts: (es|en) -->/g, (_match, lang) => latestPosts(lang));
       },
     },
   };

@@ -4,12 +4,36 @@
       <div class="section-head">
         <div class="eyebrow">Proyectos</div>
         <h2 class="section-title">Herramientas y laboratorios propios</h2>
-        <p class="section-lead">Software open source que desarrollo para identidades, seguridad, automatización y mi entorno de trabajo.</p>
+        <p class="section-lead">Software open source que desarrollo para seguridad, identidades, automatización y mi entorno de trabajo.</p>
       </div>
       <a href="https://github.com/D4rkDr4gon" target="_blank" rel="noopener" class="btn btn-ghost btn-sm"><i class="fab fa-github"></i> Ver GitHub</a>
     </div>
 
     <div class="projects-grid">
+      <a href="https://github.com/D4rkDr4gon/wazuh-homelab" target="_blank" rel="noopener" class="project-card reveal">
+        <div class="project-head"><span class="project-cat">SOC</span><i class="fas fa-arrow-up-right-from-square"></i></div>
+        <h3 class="project-title">wazuh-homelab</h3>
+        <p class="project-desc">Stack SIEM/XDR Wazuh de un nodo en Docker Compose: manager, indexer OpenSearch, dashboard e integraciones con VirusTotal y TheHive.</p>
+        <div class="chips"><span class="chip">siem</span><span class="chip">wazuh</span><span class="chip">docker</span></div>
+      </a>
+      <a href="https://github.com/D4rkDr4gon/thehive-homelab" target="_blank" rel="noopener" class="project-card reveal">
+        <div class="project-head"><span class="project-cat">SOAR</span><i class="fas fa-arrow-up-right-from-square"></i></div>
+        <h3 class="project-title">thehive-homelab</h3>
+        <p class="project-desc">Gestión de casos con TheHive, Cortex, Cassandra y Elasticsearch en Docker Compose. Recibe alertas de Wazuh como casos y ejecuta analizadores (VirusTotal, MISP) de forma automática.</p>
+        <div class="chips"><span class="chip">soar</span><span class="chip">thehive</span><span class="chip">cortex</span><span class="chip">docker</span></div>
+      </a>
+      <a href="https://github.com/D4rkDr4gon/security-agent-skills" target="_blank" rel="noopener" class="project-card reveal">
+        <div class="project-head"><span class="project-cat">Blue team</span><i class="fas fa-arrow-up-right-from-square"></i></div>
+        <h3 class="project-title">security-agent-skills</h3>
+        <p class="project-desc">Agent Skills genéricas de seguridad defensiva para Claude Code y otros agentes compatibles: DFIR, análisis de phishing, threat intel, reversing, gestión de vulnerabilidades, hardening, seguridad web/API y Wazuh.</p>
+        <div class="chips"><span class="chip">dfir</span><span class="chip">agent skills</span><span class="chip">claude code</span></div>
+      </a>
+      <a href="https://github.com/D4rkDr4gon/netguard" target="_blank" rel="noopener" class="project-card reveal">
+        <div class="project-head"><span class="project-cat">Hardening</span><i class="fas fa-arrow-up-right-from-square"></i></div>
+        <h3 class="project-title">netguard</h3>
+        <p class="project-desc">Consola de hardening para Linux desde una sola CLI/TUI: zonas de red, kill switch VPN con nftables, detección de evil twin, DNS cifrado, sysctls del kernel, privacidad MAC/IPv6, puertos expuestos y firewall por aplicación (OpenSnitch).</p>
+        <div class="chips"><span class="chip">linux</span><span class="chip">nftables</span><span class="chip">vpn</span><span class="chip">tui</span></div>
+      </a>
       <a href="/identity-tools/" class="project-card reveal">
         <div class="project-head"><span class="project-cat">Identidades</span><i class="fas fa-arrow-right"></i></div>
         <h3 class="project-title">Identity Tools</h3>
@@ -22,23 +46,11 @@
         <p class="project-desc">Navegador LDAP para terminal al estilo lazygit: perfiles LDAPS/StartTLS con contraseñas en keyring, árbol del directorio, búsqueda con filtros LDAP, edición según el esquema y exportación a Excel y LDIF. Compatible con Active Directory, OpenLDAP y eDirectory, incluso por SSH.</p>
         <div class="chips"><span class="chip">ldap</span><span class="chip">active directory</span><span class="chip">python</span><span class="chip">tui</span></div>
       </a>
-      <a href="https://github.com/D4rkDr4gon/netguard" target="_blank" rel="noopener" class="project-card reveal">
-        <div class="project-head"><span class="project-cat">Hardening</span><i class="fas fa-arrow-up-right-from-square"></i></div>
-        <h3 class="project-title">netguard</h3>
-        <p class="project-desc">Consola de hardening para Linux desde una sola CLI/TUI: zonas de red, kill switch VPN con nftables, detección de evil twin, DNS cifrado, sysctls del kernel, privacidad MAC/IPv6, puertos expuestos y firewall por aplicación (OpenSnitch).</p>
-        <div class="chips"><span class="chip">linux</span><span class="chip">nftables</span><span class="chip">vpn</span><span class="chip">tui</span></div>
-      </a>
-      <a href="https://github.com/D4rkDr4gon/wazuh-homelab" target="_blank" rel="noopener" class="project-card reveal">
-        <div class="project-head"><span class="project-cat">SOC</span><i class="fas fa-arrow-up-right-from-square"></i></div>
-        <h3 class="project-title">wazuh-homelab</h3>
-        <p class="project-desc">Stack SIEM/XDR Wazuh de un nodo en Docker Compose: manager, indexer OpenSearch, dashboard e integraciones con VirusTotal y TheHive.</p>
-        <div class="chips"><span class="chip">siem</span><span class="chip">wazuh</span><span class="chip">docker</span></div>
-      </a>
-      <a href="https://github.com/D4rkDr4gon/thehive-homelab" target="_blank" rel="noopener" class="project-card reveal">
-        <div class="project-head"><span class="project-cat">SOAR</span><i class="fas fa-arrow-up-right-from-square"></i></div>
-        <h3 class="project-title">thehive-homelab</h3>
-        <p class="project-desc">Gestión de casos con TheHive, Cortex, Cassandra y Elasticsearch en Docker Compose. Recibe alertas de Wazuh como casos y ejecuta analizadores (VirusTotal, MISP) de forma automática.</p>
-        <div class="chips"><span class="chip">soar</span><span class="chip">thehive</span><span class="chip">cortex</span><span class="chip">docker</span></div>
+      <a href="https://github.com/D4rkDr4gon/iam-agent-skills" target="_blank" rel="noopener" class="project-card reveal">
+        <div class="project-head"><span class="project-cat">IA</span><i class="fas fa-arrow-up-right-from-square"></i></div>
+        <h3 class="project-title">iam-agent-skills</h3>
+        <p class="project-desc">Agent Skills genéricas de IAM para Claude Code y otros agentes compatibles: One Identity, OpenText (NetIQ) Identity Manager y Access Manager, PKI empresarial y Wazuh. Sin datos de clientes.</p>
+        <div class="chips"><span class="chip">iam</span><span class="chip">agent skills</span><span class="chip">claude code</span></div>
       </a>
       <a href="https://github.com/D4rkDr4gon/HACKER-MCP-COMMANDER" target="_blank" rel="noopener" class="project-card reveal">
         <div class="project-head"><span class="project-cat">IA + Pentesting</span><i class="fas fa-arrow-up-right-from-square"></i></div>
@@ -57,18 +69,6 @@
         <h3 class="project-title">lazydb</h3>
         <p class="project-desc">Cliente de bases de datos para terminal al estilo DBeaver: perfiles con TLS y túnel SSH, árbol de objetos con DDL, editor SQL, resultados editables en una sola transacción y exportación a Excel/CSV. PostgreSQL, MySQL/MariaDB, SQL Server y SQLite.</p>
         <div class="chips"><span class="chip">sql</span><span class="chip">postgresql</span><span class="chip">python</span><span class="chip">tui</span></div>
-      </a>
-      <a href="https://github.com/D4rkDr4gon/iam-agent-skills" target="_blank" rel="noopener" class="project-card reveal">
-        <div class="project-head"><span class="project-cat">IA</span><i class="fas fa-arrow-up-right-from-square"></i></div>
-        <h3 class="project-title">iam-agent-skills</h3>
-        <p class="project-desc">Agent Skills genéricas de IAM para Claude Code y otros agentes compatibles: One Identity, OpenText (NetIQ) Identity Manager y Access Manager, PKI empresarial y Wazuh. Sin datos de clientes.</p>
-        <div class="chips"><span class="chip">iam</span><span class="chip">agent skills</span><span class="chip">claude code</span></div>
-      </a>
-      <a href="https://github.com/D4rkDr4gon/security-agent-skills" target="_blank" rel="noopener" class="project-card reveal">
-        <div class="project-head"><span class="project-cat">Blue team</span><i class="fas fa-arrow-up-right-from-square"></i></div>
-        <h3 class="project-title">security-agent-skills</h3>
-        <p class="project-desc">Agent Skills genéricas de seguridad defensiva para Claude Code y otros agentes compatibles: DFIR, análisis de phishing, threat intel, reversing, gestión de vulnerabilidades, hardening, seguridad web/API y Wazuh.</p>
-        <div class="chips"><span class="chip">dfir</span><span class="chip">agent skills</span><span class="chip">claude code</span></div>
       </a>
       <a href="https://github.com/D4rkDr4gon/D4rkFiles" target="_blank" rel="noopener" class="project-card reveal">
         <div class="project-head"><span class="project-cat">Linux</span><i class="fas fa-arrow-up-right-from-square"></i></div>
