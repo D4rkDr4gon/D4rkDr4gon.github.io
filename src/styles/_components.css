@@ -466,6 +466,44 @@
 .service-title { font-weight: 700; color: var(--heading); }
 .service-desc { margin-top: 0.4rem; font-size: 0.9rem; color: var(--text-dim); }
 
+/* ── Fixed-price plans (Fiverr) ──────────────── */
+.packs-head { margin-top: 2.5rem; margin-bottom: 1.25rem; }
+.packs-title { font-size: 1.25rem; font-weight: 700; color: var(--heading); }
+.packs-lead { margin-top: 0.3rem; color: var(--text-dim); }
+.packs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1.25rem;
+}
+.pack {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+.pack:hover { border-color: var(--red); box-shadow: var(--shadow); }
+.pack-title { font-size: 1rem; font-weight: 700; color: var(--heading); }
+.pack-title i { margin-right: 0.35rem; color: var(--red); }
+.pack-desc { margin-top: 0.4rem; font-size: 0.9rem; color: var(--text-dim); }
+.pack-plans { margin: 1rem 0 1.25rem; list-style: none; flex: 1; }
+.pack-plans li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--border);
+  font-size: 0.85rem;
+  color: var(--text);
+}
+.pack-price { flex: none; text-align: right; font-family: var(--font-mono); font-weight: 600; color: var(--heading); }
+.pack-price small { display: block; font-size: 0.72rem; font-weight: 400; color: var(--text-muted); }
+.pack-link { font-size: 0.85rem; font-weight: 600; color: var(--red); }
+.pack-link i { margin-left: 0.25rem; font-size: 0.75rem; }
+
 /* ── Blog teasers ────────────────────────────── */
 .insights-grid {
   display: grid;
